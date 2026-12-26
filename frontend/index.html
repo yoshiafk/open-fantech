@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenFantech</title>
+  <link rel="icon" type="image/png" href="/app.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="ring"></span>
+          <span class="notch"></span>
+        </div>
+        <div>
+          <h1 class="brand-title">OpenFantech</h1>
+          <div class="brand-sub" id="hardwareSummary">Checking devices...</div>
+        </div>
+      </div>
+
+      <nav class="device-switcher" role="tablist" aria-label="Active Peripheral">
+        <button type="button" role="tab" aria-selected="true" class="device-btn active" data-device="hub" id="devBtnHub">
+          <span>Devices</span>
+          <span class="dev-badge" id="devBadgeHub">0/3</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="device-btn" data-device="gamepad" id="devBtnGamepad">
+          <span>EOS PRO II S</span>
+          <span class="dev-badge" id="devBadgeGamepad">-</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="device-btn" data-device="mouse" id="devBtnMouse">
+          <span>Crypto WGC3</span>
+          <span class="dev-badge" id="devBadgeMouse">-</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="device-btn" data-device="camera" id="devBtnCamera">
+          <span>Luminous C30</span>
+          <span class="dev-badge" id="devBadgeCamera">-</span>
+        </button>
+      </nav>
+
+      <div class="topbar-metrics">
+        <div class="pill" id="connPill" role="status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="connText">Connecting...</span>
+        </div>
+
+        <div class="slot-switcher" id="slotSwitcher" title="Active XInput Slot">
+          <span class="slot-label">SLOT</span>
+          <button type="button" class="slot-btn active" data-slot="0">1</button>
+          <button type="button" class="slot-btn" data-slot="1">2</button>
+          <button type="button" class="slot-btn" data-slot="2">3</button>
+          <button type="button" class="slot-btn" data-slot="3">4</button>
+        </div>
+
+        <div class="metric-chip">
+          <span class="chip-label">POLL RATE</span>
+          <span class="chip-value" id="topPollHz">0 Hz</span>
+        </div>
+
+        <div class="metric-chip" id="batteryChip">
+          <span class="chip-label">POWER / LINK</span>
+          <span class="chip-value" id="topBattery">-</span>
+        </div>
+
+        <button type="button" class="btn btn-ghost" id="btnThemeToggle" aria-pressed="false" title="Switch color theme">Dark Mode</button>
+        <button type="button" class="btn btn-primary" id="btnRefreshHw" title="Check connected devices">Refresh</button>
+      </div>
+    </header>
+
+    <main id="mainContent">
+    <section id="device-hub" class="device-workspace active" aria-label="Device Hub">
+      <div class="workspace" style="margin-top: 14px;">
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-header" style="margin-bottom: 0;">
+            <div>
+              <h2>Devices</h2>
+              <p class="muted" id="hubSummarySub">Checking devices...</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm btn-ghost hub-filter-btn active" data-filter="all">All</button>
+              <button type="button" class="btn btn-sm btn-ghost hub-filter-btn" data-filter="connected">Connected</button>
+              <button type="button" class="btn btn-sm btn-ghost hub-filter-btn" data-filter="standby">Standby</button>
+            </div>
+          </div>
+        </div>
+        <div id="hubStatusBanner" class="notice-banner" role="status" aria-live="polite" hidden></div>
+        <div id="hubCardsGrid" class="hub-grid"></div>
+      </div>
+    </section>
+
+    <section id="device-gamepad" class="device-workspace" aria-label="EOS PRO II S Workspace">
+      <div class="workspace-bar">
+        <button type="button" class="btn btn-sm btn-ghost js-back-hub">&lt; Devices</button>
+        <div class="tabbar" role="tablist" aria-label="Gamepad Views">
+          <button type="button" role="tab" aria-selected="true" class="tab-btn active" data-scope="gamepad" data-tab="monitor">Overview</button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-scope="gamepad" data-tab="lab">Calibration</button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-scope="gamepad" data-tab="configure">Wireless</button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-scope="gamepad" data-tab="guide">System</button>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <!-- GP TAB 1: LIVE MONITOR -->
+        <section class="tab-panel active" data-scope="gamepad" id="tab-monitor">
+          <div class="monitor-grid">
+            <div class="card visualizer-card">
+              <div class="card-header">
+                <div>
+                  <h2>Controller</h2>
+                  <p class="muted" id="gpModeSubtitle"></p>
+                </div>
+                <div class="badge-row">
+                  <span class="tag tag-accent" id="gpTransportBadge">XInput</span>
+                  <span class="tag" id="pktBadge">PKT #0</span>
+                  <span class="tag" id="maskBadge">0x0000</span>
+                </div>
+              </div>
+
+              <div class="controller-stage">
+                <svg id="controllerSvg" viewBox="0 0 720 450" class="controller-svg" aria-label="Fantech EOS PRO II S Layout">
+                  <!-- Triggers (LT / RT) -->
+                  <g id="btn-LT" class="ctrl-btn">
+                    <rect x="135" y="20" width="110" height="32" rx="8" class="svg-surface" />
+                    <rect id="svg-lt-fill" x="135" y="20" width="0" height="32" rx="8" class="svg-trigger-fill" />
+                    <text x="190" y="41" text-anchor="middle" class="svg-label">LT <tspan id="svg-lt-pct">0%</tspan></text>
+                  </g>
+
+                  <g id="btn-RT" class="ctrl-btn">
+                    <rect x="475" y="20" width="110" height="32" rx="8" class="svg-surface" />
+                    <rect id="svg-rt-fill" x="475" y="20" width="0" height="32" rx="8" class="svg-trigger-fill" />
+                    <text x="530" y="41" text-anchor="middle" class="svg-label">RT <tspan id="svg-rt-pct">0%</tspan></text>
+                  </g>
+
+                  <!-- Bumpers (LB / RB) -->
+                  <g id="btn-LB" class="ctrl-btn">
+                    <path d="M125 88 Q190 62 262 82 L255 110 Q188 94 122 112 Z" class="svg-bumper" />
+                    <text x="190" y="94" text-anchor="middle" class="svg-label-sm">LB</text>
+                  </g>
+                  <g id="btn-RB" class="ctrl-btn">
+                    <path d="M595 88 Q530 62 458 82 L465 110 Q532 94 598 112 Z" class="svg-bumper" />
+                    <text x="530" y="94" text-anchor="middle" class="svg-label-sm">RB</text>
+                  </g>
+
+                  <!-- Rear Paddles M1 / M2 -->
+                  <g id="btn-M1" class="ctrl-btn">
+                    <rect x="155" y="346" width="66" height="24" rx="7" class="svg-paddle" />
+                    <text x="188" y="362" text-anchor="middle" class="svg-label-xs">M1 (Rear)</text>
+                  </g>
+                  <g id="btn-M2" class="ctrl-btn">
+                    <rect x="499" y="346" width="66" height="24" rx="7" class="svg-paddle" />
+                    <text x="532" y="362" text-anchor="middle" class="svg-label-xs">M2 (Rear)</text>
+                  </g>
+
+                  <!-- Clean Matte Controller Body -->
+                  <path d="M175 104
+                           C130 104 95 142 74 225
+                           C54 304 54 388 92 414
+                           C126 436 164 384 198 334
+                           C222 300 248 296 360 296
+                           C472 296 498 300 522 334
+                           C556 384 594 436 628 414
+                           C666 388 666 304 646 225
+                           C625 142 590 104 545 104
+                           C488 104 454 114 360 114
+                           C266 114 232 104 175 104 Z"
+                        fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2.5" />
+
+                  <!-- Home / Guide -->
+                  <g id="btn-GUIDE" class="ctrl-btn">
+                    <circle cx="360" cy="166" r="21" class="svg-btn-circle" />
+                    <text x="360" y="170" text-anchor="middle" class="svg-label-xs">HOME</text>
+                  </g>
+
+                  <!-- Back/Select & Start -->
+                  <g id="btn-BACK" class="ctrl-btn">
+                    <rect x="292" y="156" width="32" height="20" rx="10" class="svg-btn-pill" />
+                    <text x="308" y="191" text-anchor="middle" class="svg-label-xs">SELECT</text>
+                  </g>
+                  <g id="btn-START" class="ctrl-btn">
+                    <rect x="396" y="156" width="32" height="20" rx="10" class="svg-btn-pill" />
+                    <text x="412" y="191" text-anchor="middle" class="svg-label-xs">START</text>
+                  </g>
+
+                  <!-- Share & Turbo -->
+                  <g id="btn-SHARE" class="ctrl-btn">
+                    <rect x="314" y="218" width="40" height="20" rx="7" class="svg-btn-pill" />
+                    <text x="334" y="232" text-anchor="middle" class="svg-label-xs">SHARE</text>
+                  </g>
+                  <g id="btn-TURBO" class="ctrl-btn">
+                    <rect x="366" y="218" width="40" height="20" rx="7" class="svg-btn-pill" />
+                    <text x="386" y="232" text-anchor="middle" class="svg-label-xs">TURBO</text>
+                  </g>
+
+                  <!-- Left Thumbstick + L3 -->
+                  <circle cx="204" cy="198" r="46" class="svg-stick-well" />
+                  <g id="stick-L-group">
+                    <g id="btn-LEFT_THUMB" class="ctrl-btn">
+                      <circle cx="204" cy="198" r="24" class="svg-stick-cap" />
+                      <text x="204" y="202" text-anchor="middle" class="svg-label-xs">L3</text>
+                    </g>
+                  </g>
+
+                  <!-- Mechanical D-Pad -->
+                  <g class="dpad-group">
+                    <circle cx="272" cy="274" r="42" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1.5" />
+                    <g id="btn-DPAD_UP" class="ctrl-btn">
+                      <rect x="259" y="236" width="26" height="28" rx="5" class="svg-dpad" />
+                      <text x="272" y="254" text-anchor="middle" class="svg-label-xs">▲</text>
+                    </g>
+                    <g id="btn-DPAD_DOWN" class="ctrl-btn">
+                      <rect x="259" y="284" width="26" height="28" rx="5" class="svg-dpad" />
+                      <text x="272" y="302" text-anchor="middle" class="svg-label-xs">▼</text>
+                    </g>
+                    <g id="btn-DPAD_LEFT" class="ctrl-btn">
+                      <rect x="234" y="261" width="28" height="26" rx="5" class="svg-dpad" />
+                      <text x="248" y="278" text-anchor="middle" class="svg-label-xs">◀</text>
+                    </g>
+                    <g id="btn-DPAD_RIGHT" class="ctrl-btn">
+                      <rect x="282" y="261" width="28" height="26" rx="5" class="svg-dpad" />
+                      <text x="296" y="278" text-anchor="middle" class="svg-label-xs">▶</text>
+                    </g>
+                    <rect x="260" y="262" width="24" height="24" rx="4" fill="#cbd5e1" />
+                  </g>
+
+                  <!-- Right Thumbstick + R3 -->
+                  <circle cx="448" cy="274" r="46" class="svg-stick-well" />
+                  <g id="stick-R-group">
+                    <g id="btn-RIGHT_THUMB" class="ctrl-btn">
+                      <circle cx="448" cy="274" r="24" class="svg-stick-cap" />
+                      <text x="448" y="278" text-anchor="middle" class="svg-label-xs">R3</text>
+                    </g>
+                  </g>
+
+                  <!-- ABXY Face Buttons -->
+                  <g id="btn-Y" class="ctrl-btn">
+                    <circle cx="516" cy="158" r="20" class="svg-face face-y" />
+                    <text x="516" y="164" text-anchor="middle" class="svg-face-txt">Y</text>
+                  </g>
+                  <g id="btn-B" class="ctrl-btn">
+                    <circle cx="558" cy="200" r="20" class="svg-face face-b" />
+                    <text x="558" y="206" text-anchor="middle" class="svg-face-txt">B</text>
+                  </g>
+                  <g id="btn-A" class="ctrl-btn">
+                    <circle cx="516" cy="242" r="20" class="svg-face face-a" />
+                    <text x="516" y="248" text-anchor="middle" class="svg-face-txt">A</text>
+                  </g>
+                  <g id="btn-X" class="ctrl-btn">
+                    <circle cx="474" cy="200" r="20" class="svg-face face-x" />
+                    <text x="474" y="206" text-anchor="middle" class="svg-face-txt">X</text>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="active-buttons-strip">
+                <span class="strip-label">ACTIVE INPUTS:</span>
+                <div id="activeButtonsList" class="active-chips"><span class="muted">None pressed</span></div>
+              </div>
+            </div>
+
+            <div class="telemetry-col">
+              <div class="card">
+                <h2>Sticks &amp; Triggers</h2>
+                <div class="axis-rows">
+                  <div class="axis-row">
+                    <span class="axis-name">Left Stick</span>
+                    <span class="mono" id="valLeftStick">0, 0 (0.00%)</span>
+                  </div>
+                  <div class="axis-row">
+                    <span class="axis-name">Right Stick</span>
+                    <span class="mono" id="valRightStick">0, 0 (0.00%)</span>
+                  </div>
+                  <div class="axis-row">
+                    <span class="axis-name">Left Trigger</span>
+                    <div class="mini-bar-wrap">
+                      <div class="mini-bar"><div id="barLT" class="mini-bar-fill"></div></div>
+                      <span class="mono" id="valLT">0 / 255</span>
+                    </div>
+                  </div>
+                  <div class="axis-row">
+                    <span class="axis-name">Right Trigger</span>
+                    <div class="mini-bar-wrap">
+                      <div class="mini-bar"><div id="barRT" class="mini-bar-fill"></div></div>
+                      <span class="mono" id="valRT">0 / 255</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <details class="advanced-drawer">
+                <summary>Advanced</summary>
+                <div class="card">
+                  <div class="card-header">
+                    <div><h2>Polling &amp; Timing</h2></div>
+                    <button class="btn btn-sm btn-ghost" id="btnResetMetrics">Reset</button>
+                  </div>
+                  <div class="stat-grid-4">
+                    <div class="stat-box">
+                      <span class="stat-lbl">Current</span>
+                      <span class="stat-val accent" id="pollCurrent">0 Hz</span>
+                    </div>
+                    <div class="stat-box">
+                      <span class="stat-lbl">Average</span>
+                      <span class="stat-val" id="pollAvg">0 Hz</span>
+                    </div>
+                    <div class="stat-box">
+                      <span class="stat-lbl">Interval</span>
+                      <span class="stat-val" id="pollInterval">0.00 ms</span>
+                    </div>
+                    <div class="stat-box">
+                      <span class="stat-lbl">Jitter</span>
+                      <span class="stat-val" id="pollJitter">0.00 ms</span>
+                    </div>
+                  </div>
+                  <canvas id="pollChart" width="420" height="86" class="sparkline-canvas"></canvas>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2>Motion</h2>
+                      <p class="muted" id="gyroStatusNote">Switch to NS mode for tilt and motion.</p>
+                    </div>
+                    <span class="tag" id="gyroStateBadge">Idle</span>
+                  </div>
+                  <div class="gyro-row">
+                    <canvas id="gyroHorizon" width="96" height="96" class="gyro-canvas"></canvas>
+                    <div class="gyro-stats">
+                      <div><span class="muted">Pitch / Roll:</span> <strong class="mono" id="gyroAttitude">0.0° / 0.0°</strong></div>
+                      <div><span class="muted">Gyro:</span> <span class="mono" id="gyroRates">0.0, 0.0, 0.0</span></div>
+                      <div><span class="muted">Accel:</span> <span class="mono" id="gyroAccel">0.00, 0.00, 0.00</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card log-card">
+                  <div class="card-header">
+                    <h2>Input Log</h2>
+                    <button class="btn btn-sm btn-ghost" id="btnClearLog">Clear</button>
+                  </div>
+                  <div id="eventLog" class="event-log"></div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <!-- GP TAB 2: STICK & TRIGGER LAB -->
+        <section class="tab-panel" data-scope="gamepad" id="tab-lab">
+          <div class="lab-toolbar card">
+            <div>
+              <h2>TMR Hall-Effect Circularity &amp; Drift Lab</h2>
+              <p class="muted">Rotate each thumbstick around its full 360° outer gate to measure radial circularity error and verify deadzone/drift.</p>
+            </div>
+            <div class="lab-actions">
+              <label class="deadzone-control">
+                <span>Preview Deadzone: <strong id="dzLabel">5%</strong></span>
+                <input type="range" id="dzSlider" min="0" max="25" value="5" />
+              </label>
+              <button class="btn btn-ghost" id="btnResetLab">Clear Traces</button>
+              <button class="btn btn-primary" id="btnExportSnapshot">Export JSON</button>
+            </div>
+          </div>
+
+          <div class="lab-grid">
+            <div class="card stick-lab-card">
+              <div class="card-header">
+                <h3>Left Thumbstick (K-Silver TMR)</h3>
+                <span class="tag tag-accent" id="errLeftBadge">Avg Error: -</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="canvasLeftStick" width="340" height="340"></canvas>
+              </div>
+              <div class="stat-grid-3">
+                <div class="stat-box">
+                  <span class="stat-lbl">Center Offset</span>
+                  <span class="stat-val mono" id="driftLeft">0.0%</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-lbl">Sectors Hit</span>
+                  <span class="stat-val mono" id="sectorsLeft">0 / 72</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-lbl">Live Radius</span>
+                  <span class="stat-val mono" id="radLeft">0.0%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card stick-lab-card">
+              <div class="card-header">
+                <h3>Right Thumbstick (K-Silver TMR)</h3>
+                <span class="tag tag-purple" id="errRightBadge">Avg Error: -</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="canvasRightStick" width="340" height="340"></canvas>
+              </div>
+              <div class="stat-grid-3">
+                <div class="stat-box">
+                  <span class="stat-lbl">Center Offset</span>
+                  <span class="stat-val mono" id="driftRight">0.0%</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-lbl">Sectors Hit</span>
+                  <span class="stat-val mono" id="sectorsRight">0 / 72</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-lbl">Live Radius</span>
+                  <span class="stat-val mono" id="radRight">0.0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card trigger-lab-card">
+            <div class="card-header">
+              <div>
+                <h3>Hall-Effect Trigger &amp; Hair-Trigger Lock Tester</h3>
+                <p class="muted">Compare full analog pull (0–255) vs rear trigger-lock travel. If Peak Raw stays 0/255, check rear trigger locks or run Hall calibration (Turbo + Home + Start).</p>
+              </div>
+              <div class="lab-actions">
+                <label class="deadzone-control">
+                  <span>Activation: <strong id="trigThreshLabel">1%</strong></span>
+                  <input type="range" id="trigThreshSlider" min="1" max="50" value="1" />
+                </label>
+                <button class="btn btn-sm btn-ghost" id="btnResetTriggers">Reset Peaks</button>
+              </div>
+            </div>
+            <div class="trigger-lab-bars">
+              <div class="trig-row">
+                <div class="trig-meta">
+                  <span>Left Trigger (LT)</span>
+                  <span class="mono" id="trigLabLT">Current: 0% · Peak: 0%</span>
+                </div>
+                <div class="trig-track">
+                  <div id="trigPeakLT" class="trig-peak"></div>
+                  <div id="trigFillLT" class="trig-fill"></div>
+                </div>
+              </div>
+              <div class="trig-row">
+                <div class="trig-meta">
+                  <span>Right Trigger (RT)</span>
+                  <span class="mono" id="trigLabRT">Current: 0% · Peak: 0%</span>
+                </div>
+                <div class="trig-track">
+                  <div id="trigPeakRT" class="trig-peak"></div>
+                  <div id="trigFillRT" class="trig-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- GP TAB 3: SOFTWARE-FIRST FULL CONTROL -->
+        <section class="tab-panel" data-scope="gamepad" id="tab-configure">
+          <!-- One-Click BLE Connection Bar -->
+          <div class="card ble-connect-bar">
+            <div>
+              <h2>Software Device Control (KeyLinker BLE GATT)</h2>
+              <p class="muted" id="bleConnStatus">Not connected. Turn on Windows Bluetooth and click Auto-Connect for RGB, deadzone, paddle, turbo, and macro control.</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnBleAutoConnect">Auto-Connect Controller</button>
+              <button class="btn btn-ghost" id="btnScanBle">Scan BLE</button>
+              <button class="btn btn-danger" id="btnBleDisconnect">Disconnect</button>
+            </div>
+          </div>
+
+          <div id="bleResults" class="ble-results muted" style="display:none; margin-bottom:14px;"></div>
+
+          <div class="config-grid-2">
+            <!-- RGB & Deadzones & Triggers -->
+            <div class="card">
+              <h2>Lighting, Deadzones &amp; Triggers</h2>
+              <p class="muted">Configure controller settings directly from software without button combos.</p>
+              <div class="motor-controls">
+                <div class="motor-box">
+                  <div class="motor-head">
+                    <span>4-Zone RGB Lighting</span>
+                    <input type="color" id="gpBleRgbColor" value="#2563eb" />
+                  </div>
+                  <div class="cfg-row-3">
+                    <label>
+                      <span class="muted">Mode</span>
+                      <select id="gpBleRgbMode" class="select-input">
+                        <option value="0">Off</option>
+                        <option value="1" selected>Static</option>
+                        <option value="2">Breathing</option>
+                        <option value="3">Running RGB</option>
+                        <option value="4">Rainbow</option>
+                      </select>
+                    </label>
+                    <label>
+                      <span class="muted">Brightness: <strong id="gpBleBrightVal">100%</strong></span>
+                      <input type="range" id="gpBleRgbBright" min="0" max="100" value="100" />
+                    </label>
+                    <label>
+                      <span class="muted">Apply</span>
+                      <button class="btn btn-sm btn-primary" id="btnBleApplyRgb">Apply RGB</button>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="motor-box">
+                  <div class="motor-head"><span>Stick Inner / Outer Deadzone (%)</span></div>
+                  <div class="inline-controls">
+                    <label class="muted">L Inner <input type="number" id="gpBleDzL" class="num-input" min="0" max="30" value="5" /></label>
+                    <label class="muted">R Inner <input type="number" id="gpBleDzR" class="num-input" min="0" max="30" value="5" /></label>
+                    <label class="muted">Outer <input type="number" id="gpBleDzOut" class="num-input" min="70" max="100" value="100" /></label>
+                    <button class="btn btn-sm btn-primary" id="btnBleApplyDz">Apply Deadzones</button>
+                  </div>
+                </div>
+
+                <div class="motor-box">
+                  <div class="motor-head"><span>Trigger Actuation Range (Hair-Trigger %)</span></div>
+                  <div class="inline-controls">
+                    <label class="muted">LT Max <input type="number" id="gpBleLtMax" class="num-input" min="10" max="100" value="100" /></label>
+                    <label class="muted">RT Max <input type="number" id="gpBleRtMax" class="num-input" min="10" max="100" value="100" /></label>
+                    <button class="btn btn-sm btn-primary" id="btnBleApplyTrig">Apply Triggers</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- M1/M2 Paddles, Turbo, & Haptics -->
+            <div class="card">
+              <h2>Rear Paddles (M1/M2), Turbo &amp; Haptics</h2>
+              <p class="muted">Assign paddles, Turbo fire, and test vibration motors directly.</p>
+              <div class="motor-controls">
+                <div class="motor-box">
+                  <div class="motor-head"><span>M1 / M2 Rear Paddle Assignment</span></div>
+                  <div class="inline-controls">
+                    <select id="gpBlePaddle" class="select-input">
+                      <option value="M1">M1 (Left Rear)</option>
+                      <option value="M2">M2 (Right Rear)</option>
+                    </select>
+                    <select id="gpBlePaddleTarget" class="select-input">
+                      <option value="0">Disabled</option>
+                      <option value="1">A</option>
+                      <option value="2">B</option>
+                      <option value="3">X</option>
+                      <option value="4">Y</option>
+                      <option value="5">LB</option>
+                      <option value="6">RB</option>
+                      <option value="7">L3</option>
+                      <option value="8">R3</option>
+                      <option value="9">Select</option>
+                      <option value="10">Start</option>
+                    </select>
+                    <button class="btn btn-sm btn-primary" id="btnBleApplyPaddle">Assign Paddle</button>
+                  </div>
+                </div>
+
+                <div class="motor-box">
+                  <div class="motor-head">
+                    <span>Software Turbo Matrix</span>
+                    <label class="inline-controls"><input type="checkbox" id="gpBleAutoTurbo" /> <span class="muted">Auto-Turbo</span></label>
+                  </div>
+                  <div class="turbo-matrix" id="gpTurboMatrix">
+                    <label class="turbo-chk"><input type="checkbox" value="1" /> A</label>
+                    <label class="turbo-chk"><input type="checkbox" value="2" /> B</label>
+                    <label class="turbo-chk"><input type="checkbox" value="4" /> X</label>
+                    <label class="turbo-chk"><input type="checkbox" value="8" /> Y</label>
+                    <label class="turbo-chk"><input type="checkbox" value="16" /> LB</label>
+                    <label class="turbo-chk"><input type="checkbox" value="32" /> RB</label>
+                    <label class="turbo-chk"><input type="checkbox" value="64" /> LT</label>
+                    <label class="turbo-chk"><input type="checkbox" value="128" /> RT</label>
+                  </div>
+                  <div class="inline-controls">
+                    <label class="muted">Speed (Hz) <input type="number" id="gpBleTurboHz" class="num-input" min="5" max="25" value="15" /></label>
+                    <button class="btn btn-sm btn-primary" id="btnBleApplyTurbo">Apply Turbo</button>
+                  </div>
+                </div>
+
+                <!-- Live XInput Haptics -->
+                <div class="motor-box">
+                  <div class="motor-head">
+                    <span>Dual Vibration Motors (Live Test &amp; Hardware Level)</span>
+                    <select id="gpBleRumbleLevel" class="select-input">
+                      <option value="100">100%</option>
+                      <option value="70">70%</option>
+                      <option value="30">30%</option>
+                      <option value="0">0% (Off)</option>
+                    </select>
+                  </div>
+                  <div class="cfg-row-3" style="margin-bottom:8px;">
+                    <label><span class="muted">Left: <strong id="leftMotorPct">50%</strong></span><input type="range" id="sliderLeftMotor" min="0" max="100" value="50" /></label>
+                    <label><span class="muted">Right: <strong id="rightMotorPct">50%</strong></span><input type="range" id="sliderRightMotor" min="0" max="100" value="50" /></label>
+                    <label><span class="muted">Timeout</span>
+                      <select id="rumbleDuration" class="select-input">
+                        <option value="1000">1.0s</option>
+                        <option value="2500" selected>2.5s</option>
+                        <option value="5000">5.0s</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn btn-sm btn-primary" id="btnApplyRumble">Test Motors</button>
+                    <button class="btn btn-sm btn-ghost preset-card" data-preset="pulse">Pulse</button>
+                    <button class="btn btn-sm btn-ghost preset-card" data-preset="heartbeat">Heartbeat</button>
+                    <button class="btn btn-sm btn-danger" id="btnStopRumble">Stop</button>
+                  </div>
+                  <div class="live-motor-readout" style="margin-top:10px;">
+                    <div class="motor-meter"><span>Left Duty</span><div class="mini-bar"><div id="activeLeftBar" class="mini-bar-fill"></div></div><span class="mono" id="activeLeftVal">0%</span></div>
+                    <div class="motor-meter"><span>Right Duty</span><div class="mini-bar"><div id="activeRightBar" class="mini-bar-fill"></div></div><span class="mono" id="activeRightVal">0%</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- GP TAB 4: HARDWARE & DIAGNOSTICS -->
+        <section class="tab-panel" data-scope="gamepad" id="tab-guide">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>System</h2>
+                <p class="muted" id="btAdapterNote">Checking Bluetooth...</p>
+              </div>
+              <button class="btn btn-sm btn-ghost" id="btnRescanDetails">Refresh</button>
+            </div>
+
+            <details class="advanced-drawer">
+              <summary>Hardware Details</summary>
+              <div class="hw-table-wrap">
+                <table class="hw-table">
+                  <thead>
+                    <tr>
+                      <th>Status</th>
+                      <th>Class</th>
+                      <th>Device Name</th>
+                      <th>Instance ID</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hwTableBody"></tbody>
+                </table>
+              </div>
+
+              <div class="ble-panel">
+                <h3>Bluetooth Log</h3>
+                <p class="muted" id="bleDiagSummary">Connect in Wireless to view Bluetooth messages.</p>
+                <div id="bleDiagLog" class="event-log" style="margin-top:8px; height:120px;"></div>
+              </div>
+            </details>
+
+            <details class="ref-details">
+              <summary>Hardware Fallback Reference (Onboard Button Combos)</summary>
+              <div id="shortcutsGrid" class="shortcuts-list"></div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="device-mouse" class="device-workspace" aria-label="Crypto WGC3 Workspace">
+      <div class="workspace-bar">
+        <button type="button" class="btn btn-sm btn-ghost js-back-hub">&lt; Devices</button>
+        <div class="tabbar" role="tablist" aria-label="Mouse Views">
+          <button type="button" role="tab" aria-selected="true" class="tab-btn active" data-scope="mouse" data-tab="mouse-monitor">Overview</button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-scope="mouse" data-tab="mouse-config">Settings</button>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <!-- MOUSE TAB 1: LIVE MONITOR -->
+        <section class="tab-panel active" data-scope="mouse" id="tab-mouse-monitor">
+          <div class="monitor-grid">
+            <div class="card visualizer-card">
+              <div class="card-header">
+                <div>
+                  <h2>Mouse</h2>
+                  <p class="muted">Real-time Raw Input (~1000 Hz) + CompX 0x3554 status</p>
+                </div>
+                <div class="badge-row">
+                  <span class="tag tag-accent" id="mouseActiveDpiBadge">DPI: -</span>
+                  <span class="tag" id="mouseWheelBadge">WHEEL: IDLE</span>
+                </div>
+              </div>
+
+              <div class="controller-stage">
+                <svg id="mouseSvg" viewBox="0 0 420 450" class="mouse-svg" aria-label="Fantech Crypto Wireless WGC3 Layout">
+                  <!-- Mouse Shell -->
+                  <path d="M135 58
+                           C135 28 285 28 285 58
+                           L304 195
+                           C314 290 292 420 210 424
+                           C128 420 106 290 116 195 Z"
+                        fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2.5" />
+
+                  <!-- Underglow / Logo RGB Accent -->
+                  <path d="M150 375 Q210 404 270 375" fill="none" id="mouseRgbArc" stroke="#2563eb" stroke-width="4" stroke-linecap="round" />
+
+                  <!-- Left Click (LMB) -->
+                  <g id="mbtn-LMB" class="ctrl-btn">
+                    <path d="M136 62 C136 38 184 32 204 34 L204 162 L120 162 Z" class="svg-mouse-btn" />
+                    <text x="164" y="106" text-anchor="middle" class="svg-label-sm">LMB</text>
+                  </g>
+
+                  <!-- Right Click (RMB) -->
+                  <g id="mbtn-RMB" class="ctrl-btn">
+                    <path d="M216 34 C236 32 284 38 284 62 L300 162 L216 162 Z" class="svg-mouse-btn" />
+                    <text x="256" y="106" text-anchor="middle" class="svg-label-sm">RMB</text>
+                  </g>
+
+                  <!-- Scroll Wheel (MMB) -->
+                  <g id="mbtn-MMB" class="ctrl-btn">
+                    <rect x="197" y="64" width="26" height="58" rx="9" class="svg-mouse-btn" />
+                    <text x="210" y="97" text-anchor="middle" class="svg-label-xs">MMB</text>
+                  </g>
+
+                  <!-- Top DPI Button -->
+                  <g id="mbtn-DPI" class="ctrl-btn">
+                    <rect x="199" y="132" width="22" height="24" rx="6" class="svg-mouse-btn" />
+                    <text x="210" y="148" text-anchor="middle" class="svg-label-xs">DPI</text>
+                  </g>
+
+                  <!-- Side Forward (X2) & Back (X1) -->
+                  <g id="mbtn-FWD_X2" class="ctrl-btn">
+                    <rect x="96" y="168" width="20" height="48" rx="6" class="svg-mouse-btn" />
+                    <text x="72" y="196" text-anchor="middle" class="svg-label-xs">FWD</text>
+                  </g>
+                  <g id="mbtn-BACK_X1" class="ctrl-btn">
+                    <rect x="96" y="226" width="20" height="48" rx="6" class="svg-mouse-btn" />
+                    <text x="72" y="254" text-anchor="middle" class="svg-label-xs">BACK</text>
+                  </g>
+
+                  <text x="210" y="330" text-anchor="middle" class="svg-label-sm">FANTECH WGC3</text>
+                  <text x="210" y="348" text-anchor="middle" class="svg-note">PixArt PMW3325 · 10,000 DPI</text>
+                </svg>
+              </div>
+
+              <div class="active-buttons-strip">
+                <span class="strip-label">ACTIVE MOUSE INPUTS:</span>
+                <div id="mouseActiveButtons" class="active-chips"><span class="muted">None pressed</span></div>
+              </div>
+            </div>
+
+            <div class="telemetry-col">
+              <details class="advanced-drawer">
+                <summary>Advanced</summary>
+                <div class="card">
+                  <div class="card-header">
+                    <div><h2>Polling Graph</h2></div>
+                    <button class="btn btn-sm btn-ghost" id="btnResetMouseMetrics">Reset</button>
+                  </div>
+                  <div class="stat-grid-4">
+                    <div class="stat-box">
+                      <span class="stat-lbl">Current</span>
+                      <span class="stat-val accent" id="mousePollCurrent">0 Hz</span>
+                    </div>
+                    <div class="stat-box">
+                      <span class="stat-lbl">Average</span>
+                      <span class="stat-val" id="mousePollAvg">0 Hz</span>
+                    </div>
+                    <div class="stat-box">
+                      <span class="stat-lbl">Interval</span>
+                      <span class="stat-val" id="mousePollInterval">0.00 ms</span>
+                    </div>
+                    <div class="stat-box">
+                      <span class="stat-lbl">Jitter</span>
+                      <span class="stat-val" id="mousePollJitter">0.00 ms</span>
+                    </div>
+                  </div>
+                  <canvas id="mousePollChart" width="420" height="86" class="sparkline-canvas"></canvas>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2>DPI Check</h2>
+                      <p class="muted">Reset, then move the mouse 1 inch to compare counts.</p>
+                    </div>
+                    <button class="btn btn-sm btn-primary" id="btnResetCpi">Reset</button>
+                  </div>
+                  <div class="stat-grid-3">
+                    <div class="stat-box">
+                      <span class="stat-lbl">Last Move</span>
+                      <span class="stat-val mono" id="mouseDeltaVal">0, 0</span>
+                    </div>
+                    <div class="stat-box">
+                      <span class="stat-lbl">Counts (X / Y)</span>
+                      <span class="stat-val mono" id="mouseCpiXY">0, 0</span>
+                    </div>
+                    <div class="stat-box">
+                      <span class="stat-lbl">Total</span>
+                      <span class="stat-val accent mono" id="mouseCpiMag">0</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card log-card">
+                  <div class="card-header">
+                    <h2>Input Log</h2>
+                    <button class="btn btn-sm btn-ghost" id="btnClearMouseLog">Clear</button>
+                  </div>
+                  <div id="mouseEventLog" class="event-log"></div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <!-- MOUSE TAB 2: FULL CONFIGURATOR -->
+        <section class="tab-panel" data-scope="mouse" id="tab-mouse-config">
+          <div class="mouse-cfg-grid">
+            <!-- Battery, Polling Rate, Debounce & RGB -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>WGC3 Power, Polling &amp; Lighting</h2>
+                  <p class="muted">Direct CompX 0x3554 EEPROM read/write over HID UP:FF02</p>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-sm btn-ghost" id="btnMouseExport">Export Profile</button>
+                  <button class="btn btn-sm btn-ghost" id="btnMouseRefresh">Read Mouse</button>
+                </div>
+              </div>
+
+              <div class="stat-grid-3" style="margin-bottom:14px;">
+                <div class="stat-box">
+                  <span class="stat-lbl">Battery Level</span>
+                  <span class="stat-val accent mono" id="wgc3BatPct">-%</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-lbl">Cell Voltage</span>
+                  <span class="stat-val mono" id="wgc3BatMv">- mV</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-lbl">Link State</span>
+                  <span class="stat-val" id="wgc3LinkState">-</span>
+                </div>
+              </div>
+
+              <div class="motor-controls">
+                <div class="motor-box">
+                  <div class="motor-head"><span>USB / 2.4GHz Polling Rate</span><strong class="mono" id="wgc3PollReadout">1000 Hz</strong></div>
+                  <div class="poll-btn-group">
+                    <button class="btn btn-sm btn-ghost wgc3-poll-btn" data-hz="125">125 Hz</button>
+                    <button class="btn btn-sm btn-ghost wgc3-poll-btn" data-hz="250">250 Hz</button>
+                    <button class="btn btn-sm btn-ghost wgc3-poll-btn" data-hz="500">500 Hz</button>
+                    <button class="btn btn-sm btn-ghost wgc3-poll-btn active" data-hz="1000">1000 Hz</button>
+                  </div>
+                </div>
+
+                <div class="motor-box">
+                  <div class="motor-head">
+                    <span>Click Debounce Time</span>
+                    <strong class="mono" id="wgc3DebounceVal">8 ms</strong>
+                  </div>
+                  <input type="range" id="wgc3DebounceSlider" min="1" max="30" value="8" />
+                </div>
+
+                <div class="motor-box">
+                  <div class="motor-head">
+                    <span>Logo / Underglow RGB Lighting</span>
+                    <label class="inline-controls"><input type="checkbox" id="wgc3RgbWireless" checked /> <span class="muted">Keep RGB On in 2.4GHz Wireless</span></label>
+                  </div>
+                  <div class="cfg-row-3">
+                    <label>
+                      <span class="muted">Mode</span>
+                      <select id="wgc3RgbMode" class="select-input">
+                        <option value="0">Off</option>
+                        <option value="1">Static</option>
+                        <option value="2">Breathing / Neon</option>
+                        <option value="3">Rainbow Cycle</option>
+                        <option value="4">DPI Indicator</option>
+                      </select>
+                    </label>
+                    <label>
+                      <span class="muted">Brightness: <strong id="wgc3BrightVal">128</strong></span>
+                      <input type="range" id="wgc3RgbBrightness" min="0" max="255" value="128" />
+                    </label>
+                    <label>
+                      <span class="muted">Speed</span>
+                      <select id="wgc3RgbSpeed" class="select-input">
+                        <option value="1">1 (Slow)</option>
+                        <option value="2">2</option>
+                        <option value="3" selected>3 (Normal)</option>
+                        <option value="4">4</option>
+                        <option value="5">5 (Fast)</option>
+                      </select>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary" id="btnSaveMousePerf">Apply Polling, Debounce &amp; RGB</button>
+              <span class="muted" id="mouseSaveStatus" style="margin-left:10px;"></span>
+            </div>
+
+            <!-- DPI Stages & 6-Button Remapping -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>DPI Stages (200 – 10,000 DPI)</h2>
+                  <p class="muted">Select active stage, set stage count, DPI values, and indicator colors</p>
+                </div>
+                <label class="deadzone-control">
+                  <span>Stages:</span>
+                  <select id="wgc3StageCount" class="select-input">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5" selected>5</option>
+                    <option value="6">6</option>
+                  </select>
+                </label>
+              </div>
+
+              <div id="wgc3DpiList" class="dpi-list"></div>
+              <button class="btn btn-primary" id="btnSaveMouseDpi" style="margin-top:10px;">Apply DPI Stages &amp; Colors</button>
+
+              <div class="ble-panel">
+                <h3>6-Button Remapping</h3>
+                <p class="muted">Assign functions stored directly in WGC3 onboard memory</p>
+                <div id="wgc3ButtonsList" class="btn-map-list"></div>
+                <button class="btn btn-primary" id="btnSaveMouseButtons" style="margin-top:10px;">Save Button Map</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="device-camera" class="device-workspace" aria-label="Luminous C30 Workspace">
+      <div class="workspace-bar">
+        <button type="button" class="btn btn-sm btn-ghost js-back-hub">&lt; Devices</button>
+      </div>
+      <div class="workspace" style="margin-top: 10px;">
+        <div class="monitor-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Camera</h2>
+                <p class="muted"></p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btnCamToggle">Start Preview</button>
+                <button class="btn btn-ghost" id="btnCamSnap">Snapshot PNG</button>
+              </div>
+            </div>
+
+            <div class="inline-controls" style="margin-bottom: 12px;">
+              <select id="camDeviceSelect" class="select-input" style="flex:1; min-width:180px;"></select>
+              <select id="camResSelect" class="select-input">
+                <option value="2560x1440">2560 × 1440 (2K QHD)</option>
+                <option value="1920x1080" selected>1920 × 1080 (Full HD)</option>
+                <option value="1280x720">1280 × 720 (HD)</option>
+                <option value="640x480">640 × 480 (VGA)</option>
+              </select>
+              <label class="turbo-chk"><input type="checkbox" id="camMirrorChk" /> Mirror H</label>
+              <label class="turbo-chk"><input type="checkbox" id="camFlipChk" /> Flip V</label>
+              <label class="turbo-chk"><input type="checkbox" id="camGridChk" /> 3×3 Grid</label>
+            </div>
+
+            <div class="cam-stage" id="camStage">
+              <video id="camVideo" autoplay playsinline muted></video>
+              <div class="cam-grid-overlay" id="camGridOverlay"></div>
+              <div class="cam-standby" id="camStandby">Click <strong>Start Preview</strong> to stream Fantech Luminous C30</div>
+            </div>
+          </div>
+
+          <div class="telemetry-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Presets</h2>
+                  <p class="muted"></p>
+                </div>
+                <button class="btn btn-sm btn-ghost" id="btnCamResetUvc">Reset Defaults</button>
+              </div>
+              <div class="preset-grid">
+                <button class="preset-card cam-preset-btn" data-preset="default"><strong>Hardware Default</strong><span>Factory UVC + Auto WB</span></button>
+                <button class="preset-card cam-preset-btn" data-preset="studio_bright"><strong>Studio Crisp</strong><span>Daylight 5200K + sharpness</span></button>
+                <button class="preset-card cam-preset-btn" data-preset="low_light"><strong>Low-Light Boost</strong><span>Lifted gain &amp; shadows</span></button>
+                <button class="preset-card cam-preset-btn" data-preset="vivid"><strong>Vivid Stream</strong><span>Rich contrast &amp; color</span></button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Picture</h2>
+                  <p class="muted"></p>
+                </div>
+                <button class="btn btn-sm btn-ghost" id="btnCamRefreshUvc">Sync</button>
+              </div>
+              <div id="camUvcList" class="motor-controls">
+                <div class="muted">Detecting Luminous C30 UVC properties…</div>
+              </div>
+              <div class="muted" id="camUvcStatus" style="margin-top:8px;">Ready</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Microphone</h2>
+                  <p class="muted"></p>
+                </div>
+                <button class="btn btn-sm btn-primary" id="btnCamMicToggle">Test Mic</button>
+              </div>
+              <div class="mini-bar" style="height:14px;"><div id="camMicBar" class="mini-bar-fill"></div></div>
+              <div class="muted" id="camMicStatus" style="margin-top:6px;">Idle</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>OpenFantech runs locally over loopback and Windows HID/XInput/UVC APIs. No telemetry leaves this PC.</span>
+    </footer>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

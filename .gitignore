@@ -1,0 +1,23 @@
+# Runtime artifacts and local captures
+.runtime/
+.edge-profile/
+captures/
+
+# Python cache and packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
